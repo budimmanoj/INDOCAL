@@ -28,6 +28,7 @@ include_directories(
 add_library(indocal STATIC
     src/matrix.cpp
     src/vector.cpp
+    src/iterative.cpp
 )
 target_include_directories(indocal PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
