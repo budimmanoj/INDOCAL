@@ -44,6 +44,7 @@ enable_testing()
 add_executable(test_all
     tests/test_vector.cpp
     tests/test_matrix.cpp
+    tests/test_eigen.cpp
 )
 target_link_libraries(test_all
     PRIVATE

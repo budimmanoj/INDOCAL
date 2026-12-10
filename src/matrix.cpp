@@ -687,11 +687,77 @@ std::tuple<Matrix<T>, Matrix<T>, Matrix<T>> Matrix<T>::svd() const {
 
 // Eigenvalues and eigenvectors
 
+namespace {
+
+// Cyclic Jacobi rotations for a real symmetric matrix. On return the diagonal
+// of a holds the eigenvalues and the columns of v the unit eigenvectors.
+template <typename T>
+void jacobi_eigen(Matrix<T>& a, Matrix<T>& v, size_t n) {
+    for (size_t i = 0; i < n; ++i) {
+        for (size_t j = 0; j < n; ++j) {
+            v(i, j) = static_cast<T>(i == j ? 1 : 0);
+        }
+    }
+
+    for (int sweep = 0; sweep < 50; ++sweep) {
+        bool rotated = false;
+        for (size_t p = 0; p < n; ++p) {
+            for (size_t q = p + 1; q < n; ++q) {
+                if (std::abs(a(p, q)) <=
+                    std::numeric_limits<T>::epsilon() *
+                        (std::abs(a(p, p)) + std::abs(a(q, q)))) {
+                    continue;
+                }
+                rotated = true;
+
+                const T theta = (a(q, q) - a(p, p)) / (T(2) * a(p, q));
+                const T t = std::copysign(T(1), theta) /
+                            (std::abs(theta) + std::hypot(theta, T(1)));
+                const T c = T(1) / std::hypot(t, T(1));
+                const T s = t * c;
+
+                for (size_t k = 0; k < n; ++k) {
+                    const T akp = a(k, p), akq = a(k, q);
+                    a(k, p) = c * akp - s * akq;
+                    a(k, q) = s * akp + c * akq;
+                }
+                for (size_t k = 0; k < n; ++k) {
+                    const T apk = a(p, k), aqk = a(q, k);
+                    a(p, k) = c * apk - s * aqk;
+                    a(q, k) = s * apk + c * aqk;
+                    const T vkp = v(k, p), vkq = v(k, q);
+                    v(k, p) = c * vkp - s * vkq;
+                    v(k, q) = s * vkp + c * vkq;
+                }
+            }
+        }
+        if (!rotated) {
+            return;
+        }
+    }
+}
+
+}  // namespace
+
 template <typename T>
 std::vector<std::complex<T>> Matrix<T>::eigenvalues() const {
     if (!is_square()) {
         throw std::invalid_argument(
             "Matrix must be square to calculate its eigenvalues.");
+    }
+
+    if constexpr (std::is_floating_point_v<T>) {
+        if (is_symmetric()) {
+            Matrix<T> d = *this;
+            Matrix<T> v(rows, cols);
+            jacobi_eigen(d, v, rows);
+
+            std::vector<std::complex<T>> values;
+            for (size_t i = 0; i < rows; ++i) {
+                values.emplace_back(d(i, i));
+            }
+            return values;
+        }
     }
 
     const size_t max_iterations = 100;
@@ -735,6 +801,15 @@ Matrix<T> Matrix<T>::eigenvectors() const {
     if (!is_square()) {
         throw std::invalid_argument(
             "Matrix must be square to calculate its eigenvectors.");
+    }
+
+    if constexpr (std::is_floating_point_v<T>) {
+        if (is_symmetric()) {
+            Matrix<T> d = *this;
+            Matrix<T> v(rows, cols);
+            jacobi_eigen(d, v, rows);
+            return v;
+        }
     }
 
     const size_t max_iterations = 100;
