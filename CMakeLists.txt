@@ -109,6 +109,15 @@ target_link_libraries(benchmark_solvers PRIVATE
     benchmark::benchmark_main
 )
 
+# MATLAB/Octave validation data exporter (library itself never needs MATLAB)
+add_executable(export_validation_cases validation/export_cases.cpp)
+target_include_directories(export_validation_cases PRIVATE tests)
+target_link_libraries(export_validation_cases PRIVATE indocal)
+
+# CG / PCG example
+add_executable(cg_example examples/cg_example.cpp)
+target_link_libraries(cg_example PRIVATE indocal)
+
 # Make sure all targets are built by default
 add_custom_target(build_all ALL DEPENDS indocal test_all benchmark_matrix benchmark_vector
-    benchmark_solvers)
+    benchmark_solvers export_validation_cases cg_example)

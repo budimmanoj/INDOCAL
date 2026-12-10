@@ -37,6 +37,13 @@ jobs:
       working-directory: ${{github.workspace}}/build
       run: ./test_all --gtest_filter='*Iterative*:SparseMatrix*:Jacobi*:Pcg*:Diagnostics*'
 
+    - name: Run new example programs
+      if: always() && steps.build.outcome == 'success'
+      working-directory: ${{github.workspace}}/build
+      run: |
+        ./cg_example
+        ./export_validation_cases validation_out
+
     - name: Generate coverage report
       if: always()
       working-directory: ${{github.workspace}}/build
