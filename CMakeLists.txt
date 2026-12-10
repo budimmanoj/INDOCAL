@@ -118,6 +118,11 @@ target_link_libraries(export_validation_cases PRIVATE indocal)
 add_executable(cg_example examples/cg_example.cpp)
 target_link_libraries(cg_example PRIVATE indocal)
 
+# Residual-history CSV for scripts/plot_convergence.py
+add_executable(convergence_history examples/convergence_history.cpp)
+target_include_directories(convergence_history PRIVATE tests)
+target_link_libraries(convergence_history PRIVATE indocal)
+
 # Make sure all targets are built by default
 add_custom_target(build_all ALL DEPENDS indocal test_all benchmark_matrix benchmark_vector
-    benchmark_solvers export_validation_cases cg_example)
+    benchmark_solvers export_validation_cases cg_example convergence_history)
