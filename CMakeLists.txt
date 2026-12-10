@@ -6,13 +6,18 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Always enable code coverage
-add_compile_options(--coverage -g -O0)
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
+# Coverage + AddressSanitizer (upstream default: ON). Configure with
+# -DINDOCAL_COVERAGE_ASAN=OFF -DCMAKE_BUILD_TYPE=Release for meaningful
+# benchmark timings.
+option(INDOCAL_COVERAGE_ASAN "Build with --coverage -O0 and AddressSanitizer" ON)
+if(INDOCAL_COVERAGE_ASAN)
+    add_compile_options(--coverage -g -O0)
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --coverage")
 
-# Enable AddressSanitizer
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address")
-set(CMAKE_LINKER_FLAGS "${CMAKE_LINKER_FLAGS} -fsanitize=address")
+    # Enable AddressSanitizer
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=address")
+    set(CMAKE_LINKER_FLAGS "${CMAKE_LINKER_FLAGS} -fsanitize=address")
+endif()
 
 # Find dependencies
 find_package(Threads REQUIRED)
@@ -87,5 +92,23 @@ target_link_libraries(benchmark_vector PRIVATE
     benchmark::benchmark_main
 )
 
+# Iterative solver benchmark (LU vs CG vs PCG)
+if(INDOCAL_COVERAGE_ASAN)
+    set(INDOCAL_BUILD_INFO "${CMAKE_BUILD_TYPE}+coverage+asan -O0")
+else()
+    string(TOUPPER "${CMAKE_BUILD_TYPE}" _indocal_bt)
+    set(INDOCAL_BUILD_INFO "${CMAKE_BUILD_TYPE} ${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${_indocal_bt}} std=c++17")
+endif()
+add_executable(benchmark_solvers benchmarks/benchmark_solvers.cpp)
+target_include_directories(benchmark_solvers PRIVATE tests)
+target_compile_definitions(benchmark_solvers PRIVATE
+    INDOCAL_BUILD_INFO="${INDOCAL_BUILD_INFO}")
+target_link_libraries(benchmark_solvers PRIVATE
+    indocal
+    benchmark::benchmark
+    benchmark::benchmark_main
+)
+
 # Make sure all targets are built by default
-add_custom_target(build_all ALL DEPENDS indocal test_all benchmark_matrix benchmark_vector)
+add_custom_target(build_all ALL DEPENDS indocal test_all benchmark_matrix benchmark_vector
+    benchmark_solvers)
