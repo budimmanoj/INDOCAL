@@ -354,9 +354,9 @@ TEST_F(VectorTest, ComplexVectorOperations) {
     
     // Test dot product
     complex dot_product = vec1.dot(vec2);
-    // For complex vectors, the dot product is (a+bi)·(c+di) = (ac+bd) + i(bc-ad)
-    // (1+i)·(3+3i) + (2+2i)·(4+4i) = (3+3) + i(3-3) + (8+8) + i(8-8) = 22 + 0i
-    EXPECT_EQ(dot_product, complex(0.0, 40.0));
+    // Vector::dot does not conjugate:
+    // (1+i)(3+3i) + (2+2i)(4+4i) = 6i + 16i = 22i
+    EXPECT_EQ(dot_product, complex(0.0, 22.0));
     
     // Test norm
     // For complex vectors, we need to extract the real part of the norm
