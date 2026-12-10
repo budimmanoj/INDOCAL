@@ -45,6 +45,7 @@ enable_testing()
 add_executable(test_all
     tests/test_vector.cpp
     tests/test_matrix.cpp
+    tests/test_iterative.cpp
     tests/test_eigen.cpp
 )
 target_link_libraries(test_all
@@ -53,6 +54,7 @@ target_link_libraries(test_all
     GTest::GTest
     GTest::Main
 )
+target_include_directories(test_all PRIVATE tests)
 add_test(NAME test_all COMMAND test_all)
 
 # Benchmarking
