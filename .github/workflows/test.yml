@@ -8,7 +8,8 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned for the coverage step: GCC 13 and its lcov.
+    runs-on: ubuntu-24.04
     env:
       # Secrets cannot be tested in `if:` directly, so expose the token here.
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -19,6 +20,9 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y cmake g++ libgtest-dev lcov
+
+    - name: Show compiler version
+      run: c++ --version
 
     - name: Configure CMake
       run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Debug
@@ -69,3 +73,42 @@ jobs:
         token: ${{ env.CODECOV_TOKEN }}
         fail_ci_if_error: true
         slug: budimmanoj/INDOCAL
+
+  test-latest:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake g++ libgtest-dev
+
+    - name: Show compiler version
+      run: c++ --version
+
+    - name: Configure CMake
+      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=Debug
+
+    - name: Build
+      id: build
+      run: cmake --build ${{github.workspace}}/build --config Debug
+
+    - name: Run tests
+      working-directory: ${{github.workspace}}/build
+      run: ctest --output-on-failure
+      id: run_tests
+
+    - name: Run iterative solver tests
+      if: always() && steps.build.outcome == 'success'
+      working-directory: ${{github.workspace}}/build
+      run: ./test_all --gtest_filter='*Iterative*:SparseMatrix*:Jacobi*:Pcg*:Diagnostics*'
+
+    - name: Run new example programs
+      if: always() && steps.build.outcome == 'success'
+      working-directory: ${{github.workspace}}/build
+      run: |
+        ./cg_example
+        ./export_validation_cases validation_out
+        ./convergence_history convergence_history.csv
+        ./export_histories histories.json
