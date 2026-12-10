@@ -1,0 +1,108 @@
+:root {
+  color-scheme: light dark;
+  --page: #f7f7f5;
+  --surface: #ffffff;
+  --text: #191919;
+  --muted: #5c5c5c;
+  --line: #dddcd7;
+  --link: #1a62b8;
+  --warn-bg: #fff4d6;
+  --series-cg: #257de0;
+  --series-pcg: #f47230;
+  --series-base: #00b894;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #111111;
+    --surface: #191919;
+    --text: #efefef;
+    --muted: #ababab;
+    --line: #34342f;
+    --link: #7cb7f7;
+    --warn-bg: #3a2e0c;
+    --series-cg: #338ced;
+    --series-pcg: #e76624;
+    --series-base: #00a888;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main, footer { max-width: 62rem; margin: 0 auto; padding: 0 1rem; }
+section { padding-top: 2rem; }
+h1 { font-size: clamp(1.6rem, 4.5vw, 2.4rem); line-height: 1.2; }
+h2 { border-bottom: 1px solid var(--line); padding-bottom: .3rem; }
+a { color: var(--link); }
+code, pre { font-family: ui-monospace, Consolas, monospace; font-size: .9em; }
+pre {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: .8rem;
+  overflow-x: auto;
+}
+.lead { font-size: 1.1rem; }
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.2rem;
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.brand { font-weight: 700; text-decoration: none; color: var(--text); }
+nav { display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+.columns, .panels, .tiles {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+.tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.card, .tile, .chart {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .2rem 1rem .8rem;
+  min-width: 0;
+}
+.tile .value { font-size: 2rem; font-weight: 650; margin: .2rem 0; }
+.tile .what { font-weight: 600; margin-bottom: 0; }
+.tile p, .caveat { margin: .35rem 0; }
+.caveat, .chart figcaption, .legend { color: var(--muted); font-size: .88rem; }
+.note, .warning {
+  background: var(--warn-bg);
+  border-radius: 6px;
+  padding: .6rem .8rem;
+}
+.chart { margin: 0; padding: .6rem; position: relative; }
+.chart h4 { margin: 0 0 .2rem; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.chart text { fill: var(--muted); font-size: 12px; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.series-line { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.crosshair { stroke: var(--muted); stroke-dasharray: 3 3; }
+.cg { stroke: var(--series-cg); color: var(--series-cg); }
+.pcg { stroke: var(--series-pcg); color: var(--series-pcg); }
+.base { stroke: var(--series-base); color: var(--series-base); }
+.ref { stroke: var(--muted); }
+.marker { fill: currentColor; stroke: var(--surface); stroke-width: 2; }
+.errorbar { stroke-width: 1.5; }
+.legend { display: flex; flex-wrap: wrap; gap: .2rem 1rem; margin: .2rem 0; padding: 0; list-style: none; }
+.legend svg { display: inline-block; width: 26px; height: 12px; vertical-align: middle; margin-right: .3rem; }
+.readout { min-height: 3.2em; margin: .2rem 0 0; font-size: .85rem; white-space: pre-line; }
+.counts { font-size: 1.1rem; }
+select { font: inherit; padding: .25rem; max-width: 100%; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: .25rem .6rem; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+details { margin: .8rem 0; }
+summary { cursor: pointer; }
+.fallback img { display: block; max-width: 100%; height: auto; margin: .6rem 0; background: #fff; border-radius: 6px; }
+.label-string { overflow-wrap: anywhere; }
+footer { color: var(--muted); border-top: 1px solid var(--line); margin-top: 2.5rem; }

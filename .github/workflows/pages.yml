@@ -1,0 +1,65 @@
+name: Pages
+
+# Publishes the project site at the root and the Doxygen docs under /api/.
+# Requires Settings > Pages > Source = "GitHub Actions".
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Pinned: the site states which GCC version was tested.
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake g++ libgtest-dev doxygen
+
+    - name: Configure CMake
+      run: cmake -S . -B build
+
+    # Failing tests do not stop the deployment: the page lists them, and the
+    # Test workflow is what turns red.
+    - name: Run tests and record status
+      run: python3 scripts/write_status.py build
+
+    - name: Export residual histories
+      run: |
+        cmake --build build --target export_histories
+        ./build/export_histories docs/site/data/convergence.json
+
+    - name: Copy benchmark data and plots into the site
+      run: python3 scripts/prepare_site.py
+
+    - name: Generate API documentation
+      run: |
+        doxygen Doxyfile
+        cp -r docs/html docs/site/api
+
+    - uses: actions/upload-pages-artifact@v3
+      with:
+        path: docs/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - id: deployment
+      uses: actions/deploy-pages@v4

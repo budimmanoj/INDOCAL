@@ -29,7 +29,7 @@ include_directories(
     include
 )
 
-# Indocal library
+# indocal library
 add_library(indocal STATIC
     src/matrix.cpp
     src/vector.cpp
@@ -77,7 +77,7 @@ add_executable(benchmark_matrix
     benchmarks/benchmark_matrix.cpp
 )
 target_link_libraries(benchmark_matrix PRIVATE 
-    indocal 
+    indocal
     benchmark::benchmark 
     benchmark::benchmark_main
 )
@@ -87,7 +87,7 @@ add_executable(benchmark_vector
     benchmarks/benchmark_vector.cpp
 )
 target_link_libraries(benchmark_vector PRIVATE 
-    indocal 
+    indocal
     benchmark::benchmark 
     benchmark::benchmark_main
 )
@@ -123,6 +123,12 @@ add_executable(convergence_history examples/convergence_history.cpp)
 target_include_directories(convergence_history PRIVATE tests)
 target_link_libraries(convergence_history PRIVATE indocal)
 
+# Residual histories (JSON) for the project site in docs/site
+add_executable(export_histories examples/export_histories.cpp)
+target_include_directories(export_histories PRIVATE tests)
+target_link_libraries(export_histories PRIVATE indocal)
+
 # Make sure all targets are built by default
 add_custom_target(build_all ALL DEPENDS indocal test_all benchmark_matrix benchmark_vector
-    benchmark_solvers export_validation_cases cg_example convergence_history)
+    benchmark_solvers export_validation_cases cg_example convergence_history
+    export_histories)

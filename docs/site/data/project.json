@@ -1,0 +1,29 @@
+{
+  "about": "Hand-maintained facts shown on the site. Each one is recorded in README.md, the sources or CMakeLists.txt. Update here, not in the HTML.",
+  "license": "GPL-3.0",
+  "tested_compiler": "GCC 13.3",
+  "octave_version": "GNU Octave 8",
+  "machine": "16-thread x86-64 CPU under WSL2 (Ubuntu)",
+  "benchmark_tolerance": "1e-10",
+  "benchmark_files": {
+    "dense": "data/benchmark_solvers_5reps.csv",
+    "sparse": "data/benchmark_sparse_5reps.csv"
+  },
+  "families": {
+    "0": "Diagonally dominant",
+    "1": "Badly scaled",
+    "2": "2-D Poisson",
+    "3": "Badly scaled 2-D Poisson"
+  },
+  "requirements": [
+    "A C++17 compiler (only GCC 13.3 has been tested)",
+    "CMake 3.12 or newer",
+    "GoogleTest",
+    "Network access and git at configure time (Google Benchmark is fetched)"
+  ],
+  "commands": {
+    "build": "git clone https://github.com/budimmanoj/INDOCAL.git\ncd INDOCAL\ncmake -S . -B build -G Ninja\ncmake --build build",
+    "test": "cd build && ctest --output-on-failure",
+    "bench": "cmake -S . -B build-rel -G Ninja -DCMAKE_BUILD_TYPE=Release -DINDOCAL_COVERAGE_ASAN=OFF\ncmake --build build-rel\n./build-rel/benchmark_solvers --benchmark_repetitions=5 --benchmark_out=results.csv --benchmark_out_format=csv"
+  }
+}

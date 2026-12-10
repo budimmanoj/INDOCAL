@@ -44,6 +44,7 @@ jobs:
         ./cg_example
         ./export_validation_cases validation_out
         ./convergence_history convergence_history.csv
+        ./export_histories histories.json
 
     - name: Generate coverage report
       if: always()

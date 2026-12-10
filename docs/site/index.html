@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Indocal: Conjugate Gradient, Jacobi-preconditioned CG and sparse CSR matrices added to the cramer C++ linear algebra library.">
+  <title>Indocal: iterative solvers in C++</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#overview">Indocal</a>
+    <nav aria-label="Sections">
+      <a href="#origin">Upstream vs added</a>
+      <a href="#metrics">Metrics</a>
+      <a href="#results">Benchmarks</a>
+      <a href="#convergence">Convergence</a>
+      <a href="#limitations">Limitations</a>
+      <a href="#build">Build</a>
+      <a href="#links">Links</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="overview" aria-labelledby="overview-h">
+      <h1 id="overview-h">Iterative linear solvers for a small C++ library</h1>
+      <p class="lead">Indocal is a C++ numerical linear algebra project. It takes the
+        <a href="https://github.com/cm-jones/cramer">cramer</a> library by Cody Michael Jones and adds
+        Conjugate Gradient (CG), Jacobi-preconditioned CG (PCG) and a compressed sparse row (CSR)
+        matrix type, with tests, benchmarks and an independent check against GNU Octave.</p>
+      <noscript><p class="warning">The figures on this page are loaded from data files, which needs JavaScript. The static plots further down still work without it.</p></noscript>
+      <p id="load-errors" class="warning" role="alert" hidden></p>
+    </section>
+
+    <section id="origin" aria-labelledby="origin-h">
+      <h2 id="origin-h">What is upstream and what was added</h2>
+      <div class="columns">
+        <article class="card">
+          <h3>Upstream: cramer, by Cody Michael Jones</h3>
+          <ul>
+            <li>Dense <code>Matrix</code> and <code>Vector</code> templates for real and complex types</li>
+            <li>Vector operations: norm, dot and cross product, projections</li>
+            <li>Matrix operations: rank, trace, determinant, transpose, inverse</li>
+            <li>LU, QR and SVD decompositions, eigenvalues and eigenvectors</li>
+            <li>A direct solver, <code>Matrix::solve</code> (LU without pivoting)</li>
+            <li>The original CMake build, GoogleTest tests, benchmarks and GPL license</li>
+          </ul>
+          <p><a href="https://github.com/cm-jones/cramer">github.com/cm-jones/cramer</a></p>
+        </article>
+        <article class="card">
+          <h3>Added in Indocal</h3>
+          <ul>
+            <li>Conjugate Gradient and Jacobi-preconditioned CG</li>
+            <li>Sparse CSR <code>SparseMatrix</code>, usable with both solvers</li>
+            <li>Residual diagnostics and a per-iteration residual history</li>
+            <li>Tests for the solvers, the sparse type and the eigen fix</li>
+            <li>A benchmark of LU, CG and PCG, dense and sparse</li>
+            <li>Validation against GNU Octave</li>
+            <li>Fixes for two upstream issues, below</li>
+            <li>The project was also renamed from Cramer to Indocal</li>
+          </ul>
+        </article>
+      </div>
+      <h3>The two upstream fixes and their limits</h3>
+      <ol>
+        <li><strong>A wrong expected value in a test.</strong> The complex vector test expected the wrong dot product.
+          <code>Vector::dot</code> does not conjugate; only the test changed.</li>
+        <li><strong>A wrong eigen-decomposition.</strong> <code>eigenvalues()</code> returned the matrix diagonal and
+          <code>eigenvectors()</code> returned vectors that were not eigenvectors. <strong>The fix covers only real
+          symmetric matrices.</strong> Non-symmetric and complex input behaves as it did upstream and can still return
+          wrong results.</li>
+      </ol>
+    </section>
+
+    <section id="features" aria-labelledby="features-h">
+      <h2 id="features-h">Key features</h2>
+      <ul class="features">
+        <li><strong>CG and Jacobi-PCG</strong> for symmetric or Hermitian positive definite systems, real and complex.</li>
+        <li><strong>Sparse CSR storage</strong> with work per iteration proportional to the number of stored nonzeros.</li>
+        <li><strong>Checked convergence:</strong> the recomputed residual must meet the tolerance before the solver reports success.</li>
+        <li><strong>Explicit outcomes:</strong> converged, iteration limit or breakdown; invalid input throws.</li>
+        <li><strong>Residual history</strong> for every iteration, which the convergence chart below uses.</li>
+      </ul>
+    </section>
+
+    <section id="metrics" aria-labelledby="metrics-h">
+      <h2 id="metrics-h">Headline metrics</h2>
+      <p>Timings come from the author's machine only. <span data-environment></span></p>
+      <div id="tiles" class="tiles"><p>Loading metrics…</p></div>
+
+      <h3>Test suite</h3>
+      <div id="status" class="card"><p>Loading test status…</p></div>
+    </section>
+
+    <section id="results" aria-labelledby="results-h">
+      <h2 id="results-h">Benchmark results</h2>
+      <p class="note"><strong>Not an equal-accuracy comparison:</strong> CG and PCG stop at relative residual
+        <span data-fact="benchmark_tolerance"></span> while LU solves to roughly machine precision.</p>
+      <p>Timings come from the author's machine only. <span data-environment></span>
+        Points are the median of repeated runs and error bars show one standard deviation.</p>
+
+      <h3>Time against matrix size: LU, CG, PCG (dense)</h3>
+      <div id="chart-time" class="panels"></div>
+      <details class="data"><summary>Table of dense results</summary><div id="table-dense" class="scroll"></div></details>
+      <details class="fallback">
+        <summary>Static plots (PNG)</summary>
+        <img src="img/benchmark_time.png" loading="lazy" alt="Log-log plot of solve time against matrix size for LU, CG and PCG, one panel per matrix family. On the badly scaled family CG is the slowest of the iterative methods by a wide margin.">
+        <img src="img/benchmark_iters.png" loading="lazy" alt="Plot of iteration counts against matrix size for CG and PCG. CG needs far more iterations than PCG on the badly scaled family.">
+      </details>
+
+      <h3>Sparse against dense CG</h3>
+      <p>The same two-dimensional Poisson systems stored two ways. Dense and sparse CG take identical iterations, so
+        the gap between them is the cost of storage. Dense runs exist only for the smaller sizes.</p>
+      <p class="note">CG and PCG here stop at relative residual <span data-fact="benchmark_tolerance"></span>. LU is not
+        part of this comparison.</p>
+      <div id="chart-sparse" class="panels"></div>
+      <details class="data"><summary>Table of sparse results</summary><div id="table-sparse" class="scroll"></div></details>
+      <details class="fallback">
+        <summary>Static plot (PNG)</summary>
+        <img src="img/benchmark_sparse.png" loading="lazy" alt="Log-log plot of solve time against unknowns for dense CG, sparse CG and sparse PCG. Sparse CG is far below dense CG and the gap widens with size.">
+      </details>
+    </section>
+
+    <section id="convergence" aria-labelledby="convergence-h">
+      <h2 id="convergence-h">Convergence: CG against Jacobi-PCG</h2>
+      <p>Relative residual at every iteration, taken from the library's own <code>IterativeResult::history</code>.
+        Both stop at relative residual <span id="history-tolerance"></span>.</p>
+      <p><label for="matrix-select">Matrix</label> <select id="matrix-select"></select></p>
+      <p id="history-counts" class="counts" aria-live="polite"></p>
+      <div id="chart-history"></div>
+      <div class="columns">
+        <article class="card">
+          <h3>Where Jacobi does not help</h3>
+          <p>The plain Poisson matrix has a constant diagonal, so Jacobi preconditioning only rescales the problem.
+            <span id="no-gain"></span></p>
+        </article>
+        <article class="card">
+          <h3>The badly scaled cases are a best case by construction</h3>
+          <p>They are made by multiplying rows and columns by widely different factors, which is exactly what Jacobi
+            undoes. The result says nothing about arbitrary matrices.</p>
+        </article>
+      </div>
+      <details class="fallback">
+        <summary>Static plot (PNG) of the badly scaled sparse case</summary>
+        <img src="img/convergence_badly_scaled_900.png" loading="lazy" alt="Log-scale residual history for the badly scaled Poisson system. Jacobi-PCG drops to the tolerance almost immediately while CG takes a long, noisy descent.">
+      </details>
+    </section>
+
+    <section id="limitations" aria-labelledby="limitations-h">
+      <h2 id="limitations-h">Limitations</h2>
+      <ul>
+        <li>Only <span data-fact="tested_compiler"></span> was tested. Clang, MSVC and other versions have not been run.</li>
+        <li>The Octave validation covers real types only and was run in <span data-fact="octave_version"></span>, not in
+          MATLAB. Complex types are covered by unit tests alone.</li>
+        <li>The eigenvalue fix covers only real symmetric matrices.</li>
+        <li>CG needs a symmetric (Hermitian) positive definite matrix. Positive definiteness is not verified; an
+          indefinite matrix is reported only if the iteration happens to expose it.</li>
+        <li>A small residual does not imply a small error when the matrix is ill conditioned.</li>
+        <li>Dense storage is a vector of vectors, so dense iterations cost quadratic work.</li>
+        <li><code>SparseMatrix</code> is minimal: no sparse direct solver, no incomplete-factorization or multigrid
+          preconditioners, no structural changes after construction.</li>
+        <li><code>Matrix::solve</code> is LU without pivoting: reasonable for positive definite matrices, not for general ones.</li>
+        <li>Benchmark timings are from one machine that was not otherwise controlled for load.</li>
+      </ul>
+    </section>
+
+    <section id="build" aria-labelledby="build-h">
+      <h2 id="build-h">How to build and test</h2>
+      <h3>Requirements</h3>
+      <ul id="requirements"></ul>
+      <h3>Build</h3>
+      <pre><code data-command="build"></code></pre>
+      <h3>Test</h3>
+      <pre><code data-command="test"></code></pre>
+      <h3>Benchmark (optimized build)</h3>
+      <pre><code data-command="bench"></code></pre>
+    </section>
+
+    <section id="links" aria-labelledby="links-h">
+      <h2 id="links-h">Links</h2>
+      <ul>
+        <li><a href="https://github.com/budimmanoj/INDOCAL">Indocal repository</a></li>
+        <li><a href="https://github.com/cm-jones/cramer">Upstream repository: cramer</a></li>
+        <li><a href="api/">API documentation (Doxygen, generated when the site is published)</a></li>
+        <li>Raw data:
+          <a href="data/benchmark_solvers_5reps.csv">dense benchmark</a>,
+          <a href="data/benchmark_sparse_5reps.csv">sparse benchmark</a>,
+          <a href="data/convergence.json">residual histories</a>,
+          <a href="data/status.json">test status</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p><span data-fact="license">GPL</span> licensed. Derived from cramer by Cody Michael Jones.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
