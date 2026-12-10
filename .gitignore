@@ -1,0 +1,13 @@
+*.json
+*.DS_Store
+build*/
+out_dir/
+.vscode/
+__pycache__/
+
+# Project site: project.json is source; everything else is generated.
+!docs/site/data/project.json
+docs/site/data/*.csv
+docs/site/img/
+docs/site/api/
+docs/html/
